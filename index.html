@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>محول فيزيائي MOHAMED AGAMY</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+      --radius:16px; --pad:18px;
+    }
+    *{box-sizing:border-box; font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{margin:0; min-height:100vh; background:linear-gradient(180deg,#081229 0%, #061525 100%); color:#e6eef6; display:flex; align-items:center; justify-content:center; padding:28px}
+
+    .container{width:100%; max-width:980px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:20px; padding:26px; box-shadow: 0 10px 40px rgba(2,6,23,0.7); display:grid; grid-template-columns: 1fr 380px; gap:22px;}
+
+    .left{padding:18px}
+    .right{background:var(--card); border-radius:14px; padding:16px}
+
+    h1{margin:0 0 8px 0; font-size:20px}
+    p.lead{margin:0 0 18px 0; color:var(--muted)}
+
+    .card{background:var(--glass); border-radius:12px; padding:14px; margin-bottom:14px}
+
+    label{display:block; margin-bottom:6px; color:var(--muted); font-size:13px}
+    input[type="number"], select{width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit}
+
+    .row{display:flex; gap:12px}
+    .row .col{flex:1}
+
+    button.primary{background:linear-gradient(90deg,var(--accent), #7c3aed); border:0; padding:10px 14px; color:#041022; font-weight:700; border-radius:12px; cursor:pointer; box-shadow: 0 8px 24px rgba(6,182,212,0.12)}
+    button.ghost{background:transparent; border:1px solid rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px; color:var(--muted); cursor:pointer}
+
+    .result{font-size:18px; font-weight:700; margin-top:10px; color:#e6f6f9}
+    .hint{font-size:12px; color:var(--muted); margin-top:8px}
+
+    /* right column styling */
+    .units-list{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+    .units-list button{padding:8px; border-radius:10px; border:0; background:transparent; color:var(--muted); text-align:left; cursor:pointer}
+
+    footer{grid-column:1 / -1; text-align:center; color:var(--muted); font-size:13px; margin-top:6px}
+
+    @media (max-width:900px){
+      .container{grid-template-columns:1fr;}
+      .right{order:2}
+    }
+  </style>
+</head>
+<body>
+   
+  <div class="container" role="application">
+    <div class="left">
+      <h1>محول فيزيائي شامل</h1>
+      <p class="lead">اختر الفئة، الوحدة المصدر، الوحدة الهدف، ثم اضغط تحويل — النتيجة تظهر فوراً.</p>
+
+      <div class="card">
+        <label>القيمة</label>
+        <input id="valueInput" type="number" step="any" placeholder="اكتب رقمًا" />
+      </div>
+
+      <div class="card row">
+        <div class="col">
+          <label>الفئة</label>
+          <select id="categorySelect"></select>
+        </div>
+        <div class="col">
+          <label>الدقة</label>
+          <select id="precisionSelect"><option value="6">6</option><option value="4">4</option><option value="2">2</option><option value="0">0</option></select>
+        </div>
+      </div>
+
+      <div class="card row">
+        <div class="col">
+          <label>من</label>
+          <select id="fromSelect"></select>
+        </div>
+        <div class="col">
+          <label>إلى</label>
+          <select id="toSelect"></select>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:10px">
+        <button class="primary" id="convertBtn">تحويل</button>
+        <button class="ghost" id="swapBtn">عكس الوحدات</button>
+        <button class="ghost" id="clearBtn">مسح</button>
+      </div>
+
+      <div class="card">
+        <div class="result" id="resultArea">النتيجة: -</div>
+        <div class="hint">يمكنك أيضاً الضغط Enter بعد كتابة القيمة ليتم التحويل.</div>
+      </div>
+
+    </div>
+
+    <aside class="right">
+      <h3 style="margin-top:0">وحدات شائعة</h3>
+      <div class="units-list" id="commonUnits"></div>
+
+      <div style="height:18px"></div>
+
+      <h4 style="margin-bottom:6px; color:var(--muted)">ملاحظات</h4>
+      <p style="color:var(--muted); font-size:13px">هذا المحول يغطي وحدات الطول، الكتلة، الزمن، السرعة، القوة، الضغط، الطاقة، القدرة، ودرجة الحرارة. لو تريد وحدات إضافية أرسل اسم الوحدة وسأضيفها.</p>
+    </aside>
+
+    <footer><h1>DEVALOPED BY MOHAMED AGAMY</h1></footer>
+  </div>
+
+  <script>
+    // تعريف الوحدات (نفس فكرة القاموس في نسخة البايثون)
+    const CONVERTERS = {
+      "الطول (Length)": {base:'m', units:{m:1, km:1000, cm:0.01, mm:0.001, "μm":1e-6, nm:1e-9, mile:1609.344, ft:0.3048, inch:0.0254}},
+      "الكتلة (Mass)": {base:'kg', units:{kg:1, g:0.001, mg:1e-6, ton:1000, lb:0.45359237, oz:0.028349523125}},
+      "الزمن (Time)": {base:'s', units:{s:1, ms:0.001, us:1e-6, min:60, h:3600, day:86400}},
+      "السرعة (Speed)": {base:'m/s', units:{'m/s':1, 'km/h':1000/3600, mph:1609.344/3600, knot:1852/3600}},
+      "التسارع (Acceleration)": {base:'m/s^2', units:{'m/s^2':1, g:9.80665}},
+      "القوة (Force)": {base:'N', units:{N:1, kN:1e3, lbf:4.4482216152605}},
+      "الضغط (Pressure)": {base:'Pa', units:{Pa:1, kPa:1e3, MPa:1e6, bar:1e5, atm:101325, psi:6894.757293168}},
+      "الطاقة (Energy)": {base:'J', units:{J:1, kJ:1e3, MJ:1e6, cal:4.184, kcal:4184, Wh:3600, kWh:3.6e6, eV:1.602176634e-19}},
+      "القدرة (Power)": {base:'W', units:{W:1, kW:1e3, MW:1e6, hp:745.69987158227}},
+      "درجة الحرارة (Temperature)": {base:'K', units:{C:'C', F:'F', K:'K'}}
+    };
+
+    // Helpers for DOM
+    const categorySelect = document.getElementById('categorySelect');
+    const fromSelect = document.getElementById('fromSelect');
+    const toSelect = document.getElementById('toSelect');
+    const valueInput = document.getElementById('valueInput');
+    const convertBtn = document.getElementById('convertBtn');
+    const resultArea = document.getElementById('resultArea');
+    const precisionSelect = document.getElementById('precisionSelect');
+    const swapBtn = document.getElementById('swapBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const commonUnits = document.getElementById('commonUnits');
+
+    // Fill categories
+    function populateCategories(){
+      Object.keys(CONVERTERS).forEach(cat => {
+        const opt = document.createElement('option'); opt.value = cat; opt.textContent = cat; categorySelect.appendChild(opt);
+      });
+      categorySelect.selectedIndex = 0;
+      updateUnits();
+    }
+
+    function updateUnits(){
+      const cat = categorySelect.value;
+      const unitKeys = Object.keys(CONVERTERS[cat].units);
+      fromSelect.innerHTML=''; toSelect.innerHTML='';
+      unitKeys.forEach(u => { const o1 = document.createElement('option'); o1.value=u; o1.textContent=u; fromSelect.appendChild(o1); const o2 = o1.cloneNode(true); toSelect.appendChild(o2); });
+      if(unitKeys.length>1){ fromSelect.selectedIndex=0; toSelect.selectedIndex=1; }
+      updateCommonUnits();
+    }
+
+    function convertTemperature(value, from, to){
+      if(from===to) return value;
+      if(from==='C'){
+        if(to==='F') return (value * 9/5) + 32;
+        if(to==='K') return value + 273.15;
+      }
+      if(from==='F'){
+        if(to==='C') return (value - 32) * 5/9;
+        if(to==='K') return (value - 32) * 5/9 + 273.15;
+      }
+      if(from==='K'){
+        if(to==='C') return value - 273.15;
+        if(to==='F') return (value - 273.15) * 9/5 + 32;
+      }
+      return NaN;
+    }
+
+    function convert(){
+      const cat = categorySelect.value;
+      const from = fromSelect.value;
+      const to = toSelect.value;
+      let val = parseFloat(valueInput.value);
+      if(isNaN(val)) { resultArea.textContent = 'النتيجة: ادخل قيمة صحيحة'; return; }
+      let res;
+      if(cat==='درجة الحرارة (Temperature)'){
+        res = convertTemperature(val, from, to);
+      } else {
+        const factors = CONVERTERS[cat].units;
+        if(!(from in factors) || !(to in factors)) { resultArea.textContent = 'النتيجة: وحدة غير مدعومة'; return; }
+        res = val * factors[from] / factors[to];
+      }
+      const prec = parseInt(precisionSelect.value,10);
+      const display = Number.isFinite(res) ? Number(res.toFixed(prec)) : 'خطأ';
+      resultArea.textContent = `النتيجة: ${display} ${to}`;
+    }
+
+    function updateCommonUnits(){
+      commonUnits.innerHTML='';
+      const cat = categorySelect.value;
+      const list = Object.keys(CONVERTERS[cat].units).slice(0,6);
+      list.forEach(u =>{
+        const btn = document.createElement('button'); btn.textContent = u; btn.onclick = ()=>{ fromSelect.value = u; };
+        commonUnits.appendChild(btn);
+      });
+    }
+
+    // Events
+    categorySelect.addEventListener('change', updateUnits);
+    convertBtn.addEventListener('click', convert);
+    precisionSelect.addEventListener('change', ()=>{ if(valueInput.value) convert(); });
+    swapBtn.addEventListener('click', ()=>{ const a = fromSelect.value; fromSelect.value = toSelect.value; toSelect.value = a; if(valueInput.value) convert(); });
+    clearBtn.addEventListener('click', ()=>{ valueInput.value=''; resultArea.textContent='النتيجة: -'; });
+
+    // Enter to convert
+    valueInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') convert(); });
+
+    // init
+    populateCategories();
+  </script>
+</body>
+</html>
